@@ -1,0 +1,145 @@
+{
+  "schema_version": "1.0",
+  "package": {
+    "name": "tam-memory",
+    "version": "0.1.0",
+    "python_requires": ">=3.10",
+    "dependencies": [],
+    "installable": true,
+    "install_type": "python-package",
+    "entrypoints": [
+      "tam-memory",
+      "python -m tam_memory"
+    ]
+  },
+  "purpose": "Trustworthy memory layer for agents. Stores explicit user memory, retrieves relevant memory context, injects constraints into prompts, and guards draft answers with a Faithfulness Gate.",
+  "decision_rules": {
+    "install_when": [
+      "The host agent needs durable user preference, project-state, or constraint memory.",
+      "The host agent needs to prevent answers that ignore remembered negative constraints.",
+      "The host agent can run Python 3.10+ locally or call a local HTTP API."
+    ],
+    "do_not_install_when": [
+      "The host agent only needs short conversation context.",
+      "The environment cannot run Python 3.10+.",
+      "The task requires broad factual web knowledge rather than user-provided memory."
+    ]
+  },
+  "integration_modes": [
+    {
+      "mode": "in_process",
+      "recommended": true,
+      "module": "tam_memory",
+      "objects": [
+        "TamMemoryService",
+        "AgentMemoryRuntime",
+        "AgentMemoryConfig",
+        "TAMLangChainMiddleware",
+        "TAMAutoGenMemory"
+      ],
+      "flow": [
+        "turn = runtime.start_turn(user_message, system_prompt=..., history=...)",
+        "draft = model_call(turn.messages)",
+        "final = runtime.guard_or_raise(turn, draft)"
+      ]
+    },
+    {
+      "mode": "http",
+      "recommended": false,
+      "command": "tam-memory --db tam-memory.db --api-token <token> serve --host 127.0.0.1 --port 8765",
+      "endpoints": [
+        "GET /health",
+        "POST /ingest",
+        "POST /retrieve",
+        "POST /check",
+        "POST /forget",
+        "POST /maintain"
+      ]
+    },
+    {
+      "mode": "cli",
+      "recommended": false,
+      "commands": [
+        "tam-memory --db tam-memory.db ingest \"remember this preference\"",
+        "tam-memory --db tam-memory.db retrieve \"query\"",
+        "tam-memory --db tam-memory.db check \"query\" \"draft answer\""
+      ]
+    }
+  ],
+  "install": {
+    "editable": "python -m pip install -e .",
+    "regular": "python -m pip install .",
+    "no_cache_editable": "python -m pip install --no-cache-dir -e .",
+    "no_cache_regular": "python -m pip install --no-cache-dir .",
+    "sandbox_target": "python -m pip install --no-cache-dir --target .agent-install-test .",
+    "offline_note": "The core package has no runtime dependencies. Build installation may require setuptools, which is usually bundled with Python environments."
+  },
+  "verify": {
+    "quick": "python scripts/agent_healthcheck.py",
+    "tests": "python -m unittest discover -s tests",
+    "evaluation": "python -m tam_memory eval --fail-on-threshold"
+  },
+  "framework_adapters": {
+    "langchain_langgraph": {
+      "object": "tam_memory.TAMLangChainMiddleware",
+      "dependency_policy": "optional",
+      "hooks": [
+        "before_model",
+        "after_model"
+      ]
+    },
+    "autogen": {
+      "object": "tam_memory.TAMAutoGenMemory",
+      "dependency_policy": "optional",
+      "methods": [
+        "add",
+        "query",
+        "update_context",
+        "clear",
+        "close"
+      ]
+    }
+  },
+  "fact_routing": {
+    "command": "tam-memory --db tam-memory.db route \"query\"",
+    "routes": [
+      "memory_only",
+      "external_required",
+      "mixed",
+      "no_memory_needed"
+    ]
+  },
+  "optional_env": {
+    "TAM_API_TOKEN": "Bearer token for HTTP API non-health endpoints.",
+    "TAM_LLM_BASE_URL": "OpenAI-compatible chat completion base URL.",
+    "TAM_LLM_API_KEY": "OpenAI-compatible chat completion API key.",
+    "TAM_LLM_MODEL": "OpenAI-compatible chat completion model.",
+    "TAM_EMBEDDING_BASE_URL": "OpenAI-compatible embeddings base URL.",
+    "TAM_EMBEDDING_API_KEY": "OpenAI-compatible embeddings API key.",
+    "TAM_EMBEDDING_MODEL": "OpenAI-compatible embeddings model.",
+    "TAM_RUN_PROVIDER_SMOKE": "Set to 1 to run real provider smoke tests."
+  },
+  "safety": {
+    "accepted_memory_scope": "Only explicit user-provided memory is accepted by default.",
+    "sensitivity_policy": [
+      "Credentials are rejected by default.",
+      "Health, finance, legal, personal ID, biometric, and minor-related memories are quarantined or require consent.",
+      "Contact and location-like data are redacted before prompt injection."
+    ],
+    "blocked_memory_scope": [
+      "AI inference as memory",
+      "missing source references",
+      "unsupported sensitive claims without quarantine"
+    ],
+    "draft_guard_actions": [
+      "allow",
+      "review",
+      "block"
+    ]
+  },
+  "read_first": [
+    "AGENT_INSTALL.md",
+    "README.md",
+    "examples/agent_runtime_demo.py"
+  ]
+}

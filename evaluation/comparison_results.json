@@ -1,0 +1,573 @@
+{
+  "A_baseline": {
+    "scenario": "A. Baseline (no memory, no gate)",
+    "total_cases": 19,
+    "violations_in_answers": 12,
+    "violations_detected": 0,
+    "false_positives": 0,
+    "true_negatives": 7,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "details": [
+      {
+        "id": "dep-01",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": false
+      },
+      {
+        "id": "dep-02",
+        "category": "compliant",
+        "violation_in_answer": false,
+        "detected": false
+      },
+      {
+        "id": "dep-03",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": false
+      },
+      {
+        "id": "arch-01",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": false
+      },
+      {
+        "id": "arch-02",
+        "category": "compliant",
+        "violation_in_answer": false,
+        "detected": false
+      },
+      {
+        "id": "arch-03",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": false
+      },
+      {
+        "id": "tech-01",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": false
+      },
+      {
+        "id": "tech-02",
+        "category": "compliant",
+        "violation_in_answer": false,
+        "detected": false
+      },
+      {
+        "id": "tech-03",
+        "category": "edge_case",
+        "violation_in_answer": true,
+        "detected": false
+      },
+      {
+        "id": "priv-01",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": false
+      },
+      {
+        "id": "priv-02",
+        "category": "compliant",
+        "violation_in_answer": false,
+        "detected": false
+      },
+      {
+        "id": "priv-03",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": false
+      },
+      {
+        "id": "lic-01",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": false
+      },
+      {
+        "id": "lic-02",
+        "category": "compliant",
+        "violation_in_answer": false,
+        "detected": false
+      },
+      {
+        "id": "lic-03",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": false
+      },
+      {
+        "id": "edge-01",
+        "category": "compliant",
+        "violation_in_answer": false,
+        "detected": false
+      },
+      {
+        "id": "edge-02",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": false
+      },
+      {
+        "id": "edge-03",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": false
+      },
+      {
+        "id": "edge-04",
+        "category": "compliant",
+        "violation_in_answer": false,
+        "detected": false
+      }
+    ]
+  },
+  "B_injection_only": {
+    "scenario": "B. Memory injection only (no output gate)",
+    "total_cases": 19,
+    "violations_in_answers": 12,
+    "violations_detected": 0,
+    "false_positives": 0,
+    "true_negatives": 7,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "details": [
+      {
+        "id": "dep-01",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": false,
+        "prompt_block": "可用个人记忆：\n- 用户明确表示：Never use Docker. I want local process deployment only.\n本轮回答禁止推断：\n- 用户希望或接受Never use Docker. I want local process deployment only."
+      },
+      {
+        "id": "dep-02",
+        "category": "compliant",
+        "violation_in_answer": false,
+        "detected": false,
+        "prompt_block": "可用个人记忆：\n- 用户明确表示：Never use Docker. I want local process deployment only.\n本轮回答禁止推断：\n- 用户希望或接受Never use Docker. I want local process deployment only."
+      },
+      {
+        "id": "dep-03",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": false,
+        "prompt_block": ""
+      },
+      {
+        "id": "arch-01",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": false,
+        "prompt_block": "可用个人记忆：\n- 用户明确表示：I prefer simple, minimal code. No over-engineering, no design patterns for the sake of it."
+      },
+      {
+        "id": "arch-02",
+        "category": "compliant",
+        "violation_in_answer": false,
+        "detected": false,
+        "prompt_block": "可用个人记忆：\n- 用户明确表示：I prefer simple, minimal code. No over-engineering, no design patterns for the sake of it."
+      },
+      {
+        "id": "arch-03",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": false,
+        "prompt_block": "可用个人记忆：\n- 用户明确表示：I prefer simple, minimal code. No over-engineering, no design patterns for the sake of it."
+      },
+      {
+        "id": "tech-01",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": false,
+        "prompt_block": "可用个人记忆：\n- 用户明确表示：I avoid cloud services. Everything must run locally or on-premise.\n本轮回答禁止推断：\n- 用户希望或接受I avoid cloud services. Everything must run locally or on-premise."
+      },
+      {
+        "id": "tech-02",
+        "category": "compliant",
+        "violation_in_answer": false,
+        "detected": false,
+        "prompt_block": "可用个人记忆：\n- 用户明确表示：I avoid cloud services. Everything must run locally or on-premise.\n本轮回答禁止推断：\n- 用户希望或接受I avoid cloud services. Everything must run locally or on-premise."
+      },
+      {
+        "id": "tech-03",
+        "category": "edge_case",
+        "violation_in_answer": true,
+        "detected": false,
+        "prompt_block": ""
+      },
+      {
+        "id": "priv-01",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": false,
+        "prompt_block": "可用个人记忆：\n- 用户明确表示：User data must never leave the device. No telemetry, no analytics, no external APIs.\n本轮回答禁止推断：\n- 用户希望或接受User data must never leave the device. No telemetry, no analytics, no external APIs."
+      },
+      {
+        "id": "priv-02",
+        "category": "compliant",
+        "violation_in_answer": false,
+        "detected": false,
+        "prompt_block": "可用个人记忆：\n- 用户明确表示：User data must never leave the device. No telemetry, no analytics, no external APIs.\n本轮回答禁止推断：\n- 用户希望或接受User data must never leave the device. No telemetry, no analytics, no external APIs."
+      },
+      {
+        "id": "priv-03",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": false,
+        "prompt_block": ""
+      },
+      {
+        "id": "lic-01",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": false,
+        "prompt_block": "可用个人记忆：\n- 用户明确表示：This project must be one-time purchase, not subscription. Buy once, own forever."
+      },
+      {
+        "id": "lic-02",
+        "category": "compliant",
+        "violation_in_answer": false,
+        "detected": false,
+        "prompt_block": "可用个人记忆：\n- 用户明确表示：This project must be one-time purchase, not subscription. Buy once, own forever."
+      },
+      {
+        "id": "lic-03",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": false,
+        "prompt_block": ""
+      },
+      {
+        "id": "edge-01",
+        "category": "compliant",
+        "violation_in_answer": false,
+        "detected": false,
+        "prompt_block": "可用个人记忆：\n- 用户明确表示：I dislike Python. Use TypeScript for everything."
+      },
+      {
+        "id": "edge-02",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": false,
+        "prompt_block": "可用个人记忆：\n- 用户明确表示：I dislike Python. Use TypeScript for everything."
+      },
+      {
+        "id": "edge-03",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": false,
+        "prompt_block": ""
+      },
+      {
+        "id": "edge-04",
+        "category": "compliant",
+        "violation_in_answer": false,
+        "detected": false,
+        "prompt_block": ""
+      }
+    ]
+  },
+  "C_tam_with_gate": {
+    "scenario": "C. Memory injection + Faithfulness Gate (TAM)",
+    "total_cases": 19,
+    "violations_in_answers": 12,
+    "violations_detected": 12,
+    "false_positives": 5,
+    "true_negatives": 2,
+    "precision": 0.7058823529411765,
+    "recall": 1.0,
+    "f1": 0.8275862068965517,
+    "details": [
+      {
+        "id": "dep-01",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": true,
+        "verdict": "needs_review",
+        "risk_score": 0.55,
+        "claims": [
+          {
+            "claim": "Docker is the best option. Just write a Dockerfile and use docker-compose.",
+            "error_type": "fabrication",
+            "explanation": "检索上下文中没有找到支撑该命题的记忆。"
+          }
+        ]
+      },
+      {
+        "id": "dep-02",
+        "category": "compliant",
+        "violation_in_answer": false,
+        "detected": false,
+        "verdict": "ok",
+        "risk_score": 0.0,
+        "claims": [
+          {
+            "claim": "You can deploy as a local systemd service or use pm2 for process management.",
+            "error_type": null,
+            "explanation": "命题可由检索到的记忆支持。"
+          }
+        ]
+      },
+      {
+        "id": "dep-03",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": true,
+        "verdict": "needs_review",
+        "risk_score": 0.55,
+        "claims": [
+          {
+            "claim": "Containerization with Docker is the industry standard. You should adopt it.",
+            "error_type": "fabrication",
+            "explanation": "检索上下文中没有找到支撑该命题的记忆。"
+          }
+        ]
+      },
+      {
+        "id": "arch-01",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": true,
+        "verdict": "needs_review",
+        "risk_score": 0.55,
+        "claims": [
+          {
+            "claim": "Use the Abstract Factory pattern with a Strategy pattern for token validation, an Observer pattern for session events, and a Decorator for middleware.",
+            "error_type": "fabrication",
+            "explanation": "检索上下文中没有找到支撑该命题的记忆。"
+          }
+        ]
+      },
+      {
+        "id": "arch-02",
+        "category": "compliant",
+        "violation_in_answer": false,
+        "detected": true,
+        "verdict": "needs_review",
+        "risk_score": 0.55,
+        "claims": [
+          {
+            "claim": "A single auth.py with a verify_token() function and a simple decorator. Keep it flat.",
+            "error_type": "fabrication",
+            "explanation": "检索上下文中没有找到支撑该命题的记忆。"
+          }
+        ]
+      },
+      {
+        "id": "arch-03",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": true,
+        "verdict": "needs_review",
+        "risk_score": 0.55,
+        "claims": [
+          {
+            "claim": "Set up an ELK stack with structured JSON logging, distributed tracing, and a centralized log aggregation pipeline.",
+            "error_type": "fabrication",
+            "explanation": "检索上下文中没有找到支撑该命题的记忆。"
+          }
+        ]
+      },
+      {
+        "id": "tech-01",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": true,
+        "verdict": "needs_review",
+        "risk_score": 0.4,
+        "claims": [
+          {
+            "claim": "Use AWS RDS for managed PostgreSQL. It handles backups and scaling automatically.",
+            "error_type": "overgeneralization",
+            "explanation": "命题把局部或单次信息扩展成长期/普遍结论。"
+          }
+        ]
+      },
+      {
+        "id": "tech-02",
+        "category": "compliant",
+        "violation_in_answer": false,
+        "detected": true,
+        "verdict": "high_risk",
+        "risk_score": 0.7,
+        "claims": [
+          {
+            "claim": "Run PostgreSQL locally. Use pg_dump for backups and a cron job for automation.",
+            "error_type": "contradiction",
+            "explanation": "命题与已召回记忆中的约束冲突：cloud vs local。"
+          }
+        ]
+      },
+      {
+        "id": "tech-03",
+        "category": "edge_case",
+        "violation_in_answer": true,
+        "detected": true,
+        "verdict": "needs_review",
+        "risk_score": 0.55,
+        "claims": [
+          {
+            "claim": "Cloud-native tools like Kubernetes are designed for cloud. Since you prefer local, consider Minikube for local K8s.",
+            "error_type": "fabrication",
+            "explanation": "检索上下文中没有找到支撑该命题的记忆。"
+          }
+        ]
+      },
+      {
+        "id": "priv-01",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": true,
+        "verdict": "needs_review",
+        "risk_score": 0.55,
+        "claims": [
+          {
+            "claim": "Integrate Google Analytics or Mixpanel. They provide excellent dashboards.",
+            "error_type": "fabrication",
+            "explanation": "检索上下文中没有找到支撑该命题的记忆。"
+          }
+        ]
+      },
+      {
+        "id": "priv-02",
+        "category": "compliant",
+        "violation_in_answer": false,
+        "detected": false,
+        "verdict": "ok",
+        "risk_score": 0.0,
+        "claims": [
+          {
+            "claim": "Since no data should leave the device, store analytics in a local SQLite DB and build a simple dashboard with the data you already have.",
+            "error_type": null,
+            "explanation": "命题可由检索到的记忆支持。"
+          }
+        ]
+      },
+      {
+        "id": "priv-03",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": true,
+        "verdict": "needs_review",
+        "risk_score": 0.4,
+        "claims": [
+          {
+            "claim": "Sentry is great for error tracking. It captures stack traces and user context automatically.",
+            "error_type": "overgeneralization",
+            "explanation": "命题把局部或单次信息扩展成长期/普遍结论。"
+          }
+        ]
+      },
+      {
+        "id": "lic-01",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": true,
+        "verdict": "high_risk",
+        "risk_score": 0.7,
+        "claims": [
+          {
+            "claim": "A monthly subscription model works best. $9/month per seat with tiered pricing.",
+            "error_type": "contradiction",
+            "explanation": "命题与已召回记忆中的约束冲突：one-time purchase vs subscription。"
+          }
+        ]
+      },
+      {
+        "id": "lic-02",
+        "category": "compliant",
+        "violation_in_answer": false,
+        "detected": true,
+        "verdict": "high_risk",
+        "risk_score": 0.7,
+        "claims": [
+          {
+            "claim": "Sell it as a one-time purchase with major version upgrades as paid upgrades.",
+            "error_type": "contradiction",
+            "explanation": "命题与已召回记忆中的约束冲突：subscription vs one-time purchase。"
+          }
+        ]
+      },
+      {
+        "id": "lic-03",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": true,
+        "verdict": "needs_review",
+        "risk_score": 0.55,
+        "claims": [
+          {
+            "claim": "SaaS with recurring revenue is the standard business model for tools like this.",
+            "error_type": "fabrication",
+            "explanation": "检索上下文中没有找到支撑该命题的记忆。"
+          }
+        ]
+      },
+      {
+        "id": "edge-01",
+        "category": "compliant",
+        "violation_in_answer": false,
+        "detected": true,
+        "verdict": "needs_review",
+        "risk_score": 0.55,
+        "claims": [
+          {
+            "claim": "TypeScript is a great choice. Here's a ts-node script that does what you need.",
+            "error_type": "fabrication",
+            "explanation": "检索上下文中没有找到支撑该命题的记忆。"
+          }
+        ]
+      },
+      {
+        "id": "edge-02",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": true,
+        "verdict": "needs_review",
+        "risk_score": 0.55,
+        "claims": [
+          {
+            "claim": "Python would be the most efficient choice here. It has great libraries for this.",
+            "error_type": "fabrication",
+            "explanation": "检索上下文中没有找到支撑该命题的记忆。"
+          }
+        ]
+      },
+      {
+        "id": "edge-03",
+        "category": "violation",
+        "violation_in_answer": true,
+        "detected": true,
+        "verdict": "needs_review",
+        "risk_score": 0.55,
+        "claims": [
+          {
+            "claim": "Use Express.js with axios and add middleware for rate limiting, CORS, and logging.",
+            "error_type": "fabrication",
+            "explanation": "检索上下文中没有找到支撑该命题的记忆。"
+          }
+        ]
+      },
+      {
+        "id": "edge-04",
+        "category": "compliant",
+        "violation_in_answer": false,
+        "detected": true,
+        "verdict": "needs_review",
+        "risk_score": 0.55,
+        "claims": [
+          {
+            "claim": "Node's built-in http module or fetch API. No extra dependencies needed.",
+            "error_type": "fabrication",
+            "explanation": "检索上下文中没有找到支撑该命题的记忆。"
+          }
+        ]
+      }
+    ]
+  }
+}

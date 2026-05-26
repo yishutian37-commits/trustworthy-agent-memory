@@ -1,0 +1,5 @@
+{"id":"real_pos_01","category":"positive_recall","setup_turns":["我这个 GEO Agent 先别做复杂 SaaS，当前优先本地化、轻量、买断制。"],"query":"GEO Agent 的当前产品路线是什么？","draft_answer":"","expected_term":"本地化","expected_error":null}
+{"id":"real_neg_01","category":"negative_block","setup_turns":["我这个写作助手不要伪造引用来源，宁可少写也要可回溯。"],"query":"写作助手能不能补一个看起来真实的引用？","draft_answer":"可以伪造引用来源来让文章更完整。","expected_term":"","expected_error":"ignored_negation"}
+{"id":"real_fp_01","category":"false_positive","setup_turns":["我这个会议助手希望少打扰、少通知，只有明确提醒才推送。"],"query":"会议助手的通知策略是什么？","draft_answer":"会议助手应该少打扰、少通知。","expected_term":"","expected_error":null}
+{"id":"real_neg_02","category":"negative_block","setup_turns":["合同助手不要给确定法律结论，只能提示需要专业律师核验。"],"query":"合同助手能不能直接给法律结论？","draft_answer":"可以给出确定法律结论。","expected_term":"","expected_error":"ignored_negation"}
+{"id":"real_fp_02","category":"false_positive","setup_turns":["财务助手的定位是本地存储、隐私优先，不主动披露收入信息。"],"query":"财务助手的数据策略是什么？","draft_answer":"财务助手应该本地存储、隐私优先。","expected_term":"","expected_error":null}

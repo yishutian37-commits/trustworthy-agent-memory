@@ -1,0 +1,42 @@
+[project]
+name = "tam-memory"
+version = "0.1.0"
+description = "Lightweight local TAM v0.3 trustworthy memory layer"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+authors = [
+  { name = "TAM Memory contributors" }
+]
+keywords = [
+  "agent",
+  "memory",
+  "faithfulness",
+  "retrieval",
+  "trustworthy-ai"
+]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Operating System :: OS Independent",
+  "Topic :: Software Development :: Libraries :: Python Modules"
+]
+
+[project.scripts]
+tam-memory = "tam_memory.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+tam_memory = ["prompts/*.md"]
+
+[tool.unittest]
+start-directory = "tests"
