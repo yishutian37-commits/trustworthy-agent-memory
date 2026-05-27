@@ -1,0 +1,19 @@
+[Unit]
+Description=TAM Memory API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/trustworthy-agent-memory
+EnvironmentFile=/etc/tam-memory/tam-memory.env
+ExecStart=/usr/bin/env tam-memory --db /var/lib/tam-memory/tam-memory.db --llm-extractor --llm-reviewer --llm-faithfulness --enable-embeddings serve --host 127.0.0.1 --port 8765
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/var/lib/tam-memory
+
+[Install]
+WantedBy=multi-user.target

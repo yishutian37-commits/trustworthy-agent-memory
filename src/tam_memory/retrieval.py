@@ -15,6 +15,40 @@ class EmbeddingProvider(Protocol):
         """Return a dense vector for the given text."""
 
 
+QUERY_SYNONYM_GROUPS = (
+    ("文件", "文档", "资料", "材料"),
+    ("怎么", "如何", "怎样", "方式", "办法"),
+    ("发送", "发", "传", "上传", "提交"),
+    ("附件", "附档", "attachment"),
+    ("称呼", "叫", "叫法"),
+    ("主人", "主理人"),
+    ("记住", "记忆", "保存"),
+    ("不要", "不能", "禁止", "避免"),
+    ("喜欢", "偏好", "希望"),
+    ("每天", "每日", "日常"),
+    ("坚持", "习惯", "固定"),
+    ("跑课", "早课", "上课"),
+    ("本地化", "本地", "离线"),
+    ("云端化", "云端", "云"),
+    ("轻量", "轻便", "小"),
+    ("隐私", "隐私优先", "私密"),
+    ("低成本", "便宜", "省钱"),
+    ("低延迟", "快", "快速"),
+    ("买断制", "买断", "一次性付费"),
+    ("删除", "忘记", "移除"),
+    ("检查", "审查", "校验"),
+    ("回答", "回复", "输出"),
+    ("方案", "计划", "建议"),
+    ("项目", "产品", "工具"),
+    ("agent", "助手", "智能体"),
+    ("冲突", "矛盾", "违背"),
+    ("外部", "联网", "实时"),
+    ("价格", "费用", "价钱"),
+    ("今天", "当前", "现在"),
+    ("api", "接口", "服务"),
+)
+
+
 @dataclass(slots=True)
 class RetrievalFilter:
     topic_entity: str | None = None
@@ -62,6 +96,7 @@ class RetrievalConfig:
     recency_one_day_boost: float = 0.12
     recency_week_boost: float = 0.08
     recency_month_boost: float = 0.04
+    max_query_variants: int = 32
 
 
 @dataclass(slots=True)
@@ -178,7 +213,11 @@ class RetrievalEngine:
     ) -> list[RetrievedMemory]:
         scored: list[RetrievedMemory] = []
         rows = self.store.positive_index_rows()
-        bm25_scores = self._bm25_scores(query, [index_text for _memory, index_text in rows])
+        documents = [index_text for _memory, index_text in rows]
+        query_variants = self._query_variants(query)
+        bm25_scores_by_variant = [
+            self._bm25_scores(variant, documents) for variant in query_variants
+        ]
         query_embedding = self._embed(query)
         for row_index, (memory, index_text) in enumerate(rows):
             if metadata_filter and not metadata_filter.matches(memory):
@@ -192,8 +231,14 @@ class RetrievalEngine:
                     index_text,
                 )
                 continue
-            lexical = lexical_score(query, index_text)
-            bm25 = bm25_scores[row_index]
+            lexical, lexical_variant_index = self._best_lexical_score(
+                query_variants,
+                index_text,
+            )
+            bm25, bm25_variant_index = self._best_bm25_score(
+                bm25_scores_by_variant,
+                row_index,
+            )
             embedding = self._embedding_score(query_embedding, index_text)
             base_score = (
                 self.config.lexical_weight * lexical
@@ -207,7 +252,13 @@ class RetrievalEngine:
                     "memory",
                     False,
                     "below_threshold",
-                    {"lexical": lexical, "bm25": bm25, "embedding": embedding},
+                    {
+                        "lexical": lexical,
+                        "bm25": bm25,
+                        "embedding": embedding,
+                        "lexical_variant_index": float(lexical_variant_index),
+                        "bm25_variant_index": float(bm25_variant_index),
+                    },
                     index_text,
                 )
                 continue
@@ -236,6 +287,9 @@ class RetrievalEngine:
                 "lexical": lexical,
                 "bm25": bm25,
                 "embedding": embedding,
+                "lexical_variant_index": float(lexical_variant_index),
+                "bm25_variant_index": float(bm25_variant_index),
+                "query_variant_count": float(len(query_variants)),
                 "base": base_score,
                 "confidence_bonus": confidence_bonus,
                 "recency_bonus": recency_bonus,
@@ -266,10 +320,11 @@ class RetrievalEngine:
     ) -> list[NegativeConstraint]:
         scored: list[NegativeConstraint] = []
         rows = self.store.negative_index_rows()
-        bm25_scores = self._bm25_scores(
-            query,
-            [index_text for _memory, index_text, _forbidden_claim in rows],
-        )
+        documents = [index_text for _memory, index_text, _forbidden_claim in rows]
+        query_variants = self._query_variants(query)
+        bm25_scores_by_variant = [
+            self._bm25_scores(variant, documents) for variant in query_variants
+        ]
         query_embedding = self._embed(query)
         for row_index, (memory, index_text, forbidden_claim) in enumerate(rows):
             if metadata_filter and not metadata_filter.matches(memory):
@@ -283,8 +338,14 @@ class RetrievalEngine:
                     index_text,
                 )
                 continue
-            lexical = lexical_score(query, index_text)
-            bm25 = bm25_scores[row_index]
+            lexical, lexical_variant_index = self._best_lexical_score(
+                query_variants,
+                index_text,
+            )
+            bm25, bm25_variant_index = self._best_bm25_score(
+                bm25_scores_by_variant,
+                row_index,
+            )
             embedding = self._embedding_score(query_embedding, index_text)
             base_score = (
                 self.config.lexical_weight * lexical
@@ -298,7 +359,13 @@ class RetrievalEngine:
                     "negative_constraint",
                     False,
                     "below_threshold",
-                    {"lexical": lexical, "bm25": bm25, "embedding": embedding},
+                    {
+                        "lexical": lexical,
+                        "bm25": bm25,
+                        "embedding": embedding,
+                        "lexical_variant_index": float(lexical_variant_index),
+                        "bm25_variant_index": float(bm25_variant_index),
+                    },
                     index_text,
                 )
                 continue
@@ -310,6 +377,9 @@ class RetrievalEngine:
                 "lexical": lexical,
                 "bm25": bm25,
                 "embedding": embedding,
+                "lexical_variant_index": float(lexical_variant_index),
+                "bm25_variant_index": float(bm25_variant_index),
+                "query_variant_count": float(len(query_variants)),
                 "base": base_score,
                 "confidence_bonus": confidence_bonus,
                 "final": score,
@@ -345,6 +415,74 @@ class RetrievalEngine:
         if age_days <= 30:
             return self.config.recency_month_boost
         return 0.0
+
+    def _query_variants(self, query: str) -> list[str]:
+        cleaned = query.strip()
+        if not cleaned:
+            return [query]
+        variants = [cleaned]
+        seen = {cleaned.lower()}
+        for group in QUERY_SYNONYM_GROUPS:
+            current = list(variants)
+            for variant in current:
+                variant_lower = variant.lower()
+                for term in sorted(group, key=len, reverse=True):
+                    term_lower = term.lower()
+                    if term_lower not in variant_lower:
+                        continue
+                    for replacement in group:
+                        replacement_lower = replacement.lower()
+                        if replacement_lower == term_lower:
+                            continue
+                        candidate = self._replace_case_insensitive(
+                            variant,
+                            term,
+                            replacement,
+                        )
+                        key = candidate.lower()
+                        if key in seen:
+                            continue
+                        seen.add(key)
+                        variants.append(candidate)
+                        if len(variants) >= self.config.max_query_variants:
+                            return variants
+        return variants
+
+    def _replace_case_insensitive(self, text: str, old: str, new: str) -> str:
+        start = text.lower().find(old.lower())
+        if start < 0:
+            return text
+        return text[:start] + new + text[start + len(old):]
+
+    def _best_lexical_score(
+        self,
+        query_variants: list[str],
+        document: str,
+    ) -> tuple[float, int]:
+        best_score = 0.0
+        best_index = 0
+        for index, variant in enumerate(query_variants):
+            score = lexical_score(variant, document)
+            if score > best_score:
+                best_score = score
+                best_index = index
+        return best_score, best_index
+
+    def _best_bm25_score(
+        self,
+        bm25_scores_by_variant: list[list[float]],
+        row_index: int,
+    ) -> tuple[float, int]:
+        best_score = 0.0
+        best_index = 0
+        for index, scores in enumerate(bm25_scores_by_variant):
+            if row_index >= len(scores):
+                continue
+            score = scores[row_index]
+            if score > best_score:
+                best_score = score
+                best_index = index
+        return best_score, best_index
 
     def _bm25_scores(self, query: str, documents: list[str]) -> list[float]:
         if not documents:

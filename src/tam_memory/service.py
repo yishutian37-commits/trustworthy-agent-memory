@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import hashlib
+import re
 
 from .extractor import RuleBasedExtractor
 from .external import ExternalEvidence, ExternalFactRouter, FactRouteDecision
@@ -17,6 +18,47 @@ from .retrieval import (
     RetrievalFilter,
 )
 from .storage import SQLiteMemoryStore
+from .text import tokenize
+
+
+MEMORY_KEYWORD_GROUPS = (
+    ("文件", ("文件", "文档", "资料", "材料")),
+    ("附件", ("附件", "附档", "attachment")),
+    ("发送", ("发", "发送", "传", "上传", "提交", "寄", "send", "share")),
+    ("称呼", ("称呼", "叫", "称为", "叫法")),
+    ("主人", ("主人",)),
+    ("音盘", ("音盘",)),
+    ("本地化", ("本地化", "本地", "离线", "local")),
+    ("云端化", ("云端化", "云端", "云", "cloud")),
+    ("飞书", ("飞书", "lark")),
+    ("跑课", ("跑课", "早课", "跑早课")),
+)
+MEMORY_KEYWORD_STOPWORDS = {
+    "用户",
+    "明确",
+    "表示",
+    "希望",
+    "喜欢",
+    "必须",
+    "不能",
+    "不要",
+    "最好",
+    "偏好",
+    "当前",
+    "以后",
+    "记住",
+    "the",
+    "user",
+    "want",
+    "wants",
+    "prefer",
+    "prefers",
+    "user_preference",
+    "project_state",
+    "general",
+    "global",
+}
+SAME_TOPIC_SUPERSEDE_SIMILARITY = 0.5
 
 
 class TamMemoryService:
@@ -163,9 +205,50 @@ class TamMemoryService:
             if existing.intent_type and memory.intent_type:
                 if existing.intent_type != memory.intent_type:
                     continue
+            if (
+                self._memory_text_similarity(existing, memory)
+                < SAME_TOPIC_SUPERSEDE_SIMILARITY
+            ):
+                continue
             self.store.set_memory_status(existing.id, Status.SUPERSEDED)
 
     def _should_supersede_same_topic(self, memory: MemoryItem) -> bool:
         if memory.intent_type in {"project_state", "user_preference"}:
             return True
         return memory.claim_type == ClaimType.USER_PREFERENCE
+
+    def _memory_text_similarity(self, left: MemoryItem, right: MemoryItem) -> float:
+        left_keywords = self._memory_keywords(left)
+        right_keywords = self._memory_keywords(right)
+        if not left_keywords or not right_keywords:
+            return 0.0
+        overlap = left_keywords & right_keywords
+        if not overlap:
+            return 0.0
+        jaccard = len(overlap) / len(left_keywords | right_keywords)
+        containment = len(overlap) / min(len(left_keywords), len(right_keywords))
+        return max(jaccard, containment)
+
+    def _memory_keywords(self, memory: MemoryItem) -> set[str]:
+        source_text = " ".join(
+            [
+                *memory.evidence,
+                memory.main_claim,
+                memory.topic_entity,
+                " ".join(memory.constraints),
+                memory.intent_type or "",
+            ]
+        ).lower()
+        keywords: set[str] = set()
+        for canonical, synonyms in MEMORY_KEYWORD_GROUPS:
+            if any(term.lower() in source_text for term in synonyms):
+                keywords.add(canonical)
+        for token in tokenize(source_text):
+            lowered = token.lower()
+            if lowered in MEMORY_KEYWORD_STOPWORDS:
+                continue
+            if re.fullmatch(r"[\u4e00-\u9fff]", lowered):
+                continue
+            if len(lowered) >= 2:
+                keywords.add(lowered)
+        return keywords

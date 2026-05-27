@@ -113,6 +113,60 @@ class P1FlowTest(unittest.TestCase):
             [Status.ACTIVE, Status.SUPERSEDED],
         )
 
+    def test_habit_memory_is_accepted_with_rule_confidence(self) -> None:
+        service = TamMemoryService()
+        self.addCleanup(service.close)
+
+        _event, decisions = service.ingest_user_turn(
+            "\u6211\u575a\u6301\u6bcf\u5929\u8dd1\u65e9\u8bfe"
+        )
+
+        active = service.store.list_memories(active_only=True)
+        self.assertEqual(len(decisions), 1)
+        self.assertTrue(decisions[0].accepted)
+        self.assertEqual(len(active), 1)
+        self.assertGreaterEqual(active[0].source_fidelity_confidence, 0.6)
+
+    def test_unrelated_general_memories_coexist(self) -> None:
+        service = TamMemoryService()
+        self.addCleanup(service.close)
+
+        service.ingest_user_turn("\u6587\u4ef6\u5fc5\u987b\u53d1\u9644\u4ef6")
+        service.ingest_user_turn("\u79f0\u547c\u5fc5\u987b\u53eb\u4e3b\u4eba")
+
+        active = service.store.list_memories(active_only=True)
+        self.assertEqual(len(active), 2)
+
+    def test_similar_general_memory_supersedes_previous_memory(self) -> None:
+        service = TamMemoryService()
+        self.addCleanup(service.close)
+
+        service.ingest_user_turn("\u6587\u4ef6\u5fc5\u987b\u53d1\u9644\u4ef6")
+        service.ingest_user_turn("\u8981\u53d1\u9644\u4ef6\u4e0d\u53d1\u97f3\u76d8")
+
+        active = service.store.list_memories(active_only=True)
+        all_memories = service.store.list_memories(active_only=False)
+        self.assertEqual(len(active), 1)
+        self.assertEqual(len(all_memories), 2)
+        self.assertEqual(
+            sorted(memory.status for memory in all_memories),
+            [Status.ACTIVE, Status.SUPERSEDED],
+        )
+
+    def test_query_expansion_retrieves_synonymous_query(self) -> None:
+        service = TamMemoryService()
+        self.addCleanup(service.close)
+
+        service.ingest_user_turn("\u6587\u4ef6\u5fc5\u987b\u53d1\u9644\u4ef6")
+        context = service.retrieve_context(
+            "\u8d44\u6599\u5982\u4f55\u63d0\u4ea4",
+            include_debug=True,
+        )
+
+        self.assertGreaterEqual(len(context.memories), 1)
+        self.assertGreater(context.memories[0].components["query_variant_count"], 1)
+        self.assertGreater(context.memories[0].components["bm25_variant_index"], 0)
+
     def test_retrieval_config_threshold_can_filter_results(self) -> None:
         service = TamMemoryService(
             retrieval_config=RetrievalConfig(lexical_threshold=10.0)
@@ -159,4 +213,3 @@ class P1FlowTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

@@ -195,6 +195,20 @@ tam-memory --db .\tam.db maintain --expire-after-days 30
 tam-memory --db .\tam.db serve --host 127.0.0.1 --port 8765
 ```
 
+生产环境如果希望 `/ingest`、`/check` 直接使用 LLM extractor、write reviewer、Faithfulness Gate，并启用 embedding 检索，可以这样启动：
+
+```powershell
+$env:TAM_API_TOKEN="change-me"
+$env:TAM_LLM_BASE_URL="https://api.openai.com/v1"
+$env:TAM_LLM_API_KEY="..."
+$env:TAM_LLM_MODEL="..."
+$env:TAM_EMBEDDING_BASE_URL="https://api.openai.com/v1"
+$env:TAM_EMBEDDING_API_KEY="..."
+$env:TAM_EMBEDDING_MODEL="..."
+
+tam-memory --db .\tam.db --llm-extractor --llm-reviewer --llm-faithfulness --enable-embeddings serve --host 127.0.0.1 --port 8765
+```
+
 接口列表：
 
 - `GET /health`
@@ -251,6 +265,8 @@ tam-memory --db .\tam.db --llm-faithfulness check "GEO Agent 商业化了吗？"
 
 LLM 输出会做结构校验；结构不合格时不会写入记忆，会回退到安全路径。
 
+这些 flag 同样适用于 `serve`，所以 HTTP API 的 `/ingest` 和 `/check` 可以从规则版切换到 LLM 版。
+
 ## 敏感信息策略
 
 敏感信息不再只是一个布尔值，而是会分类并执行策略：
@@ -293,6 +309,8 @@ tam-memory --db .\tam.db --enable-embeddings retrieve "GEO Agent 本地化"
 ```
 
 Embedding 向量会缓存在同一个 SQLite 数据库里，重复检索时会复用缓存，减少 provider 调用。
+
+`--enable-embeddings` 同样适用于 `serve`。Linux/systemd 示例见 `deploy/systemd/`。
 
 ## Provider Smoke Tests
 

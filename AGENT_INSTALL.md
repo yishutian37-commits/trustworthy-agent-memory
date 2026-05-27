@@ -166,6 +166,28 @@ tam-memory --db tam-memory.db --api-token change-me serve --host 127.0.0.1 --por
 
 Send `Authorization: Bearer change-me` to all non-health endpoints.
 
+For a production Agent runtime, enable the LLM-backed extractor, reviewer,
+Faithfulness Gate, and optional embedding retrieval:
+
+```bash
+export TAM_API_TOKEN="change-me"
+export TAM_LLM_BASE_URL="https://api.openai.com/v1"
+export TAM_LLM_API_KEY="..."
+export TAM_LLM_MODEL="..."
+export TAM_EMBEDDING_BASE_URL="https://api.openai.com/v1"
+export TAM_EMBEDDING_API_KEY="..."
+export TAM_EMBEDDING_MODEL="..."
+
+tam-memory --db tam-memory.db \
+  --llm-extractor \
+  --llm-reviewer \
+  --llm-faithfulness \
+  --enable-embeddings \
+  serve --host 127.0.0.1 --port 8765
+```
+
+Systemd examples are available in `deploy/systemd/`.
+
 Useful endpoints:
 
 - `GET /health`
